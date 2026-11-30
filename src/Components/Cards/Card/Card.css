@@ -5,6 +5,11 @@
     border: 1px solid #ccc;
     border-radius: 5px;
     background-color: #e7e7e7;
+       padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
 .card-poster {
@@ -30,4 +35,21 @@
 
 .card-subtitle {
     margin: 0;
+}
+
+
+
+.card-container:hover,
+.card-container:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.card {
+    display: block;
+}
+
+.card-title,
+.card-subtitle {
+    display: block;
 }

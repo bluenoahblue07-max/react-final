@@ -1,18 +1,79 @@
 import { useEffect, useMemo, useState } from 'react'
 import Nav from './Components/Nav/Nav.jsx'
 import Cards from './Components/Cards/Cards.jsx'
+import MovieDetails from './Components/MovieDetails/MovieDetails.jsx'
+
+const readOmdbResponse = async (response) => {
+  const body = await response.text()
+
+  try {
+    return JSON.parse(body)
+  } catch {
+    throw new Error(
+      `The movie API returned a non-JSON response (HTTP ${response.status}). Check that the /api/omdb proxy is configured for this environment.`
+    )
+  }
+}
 
 const App = () => {
   const [movies, setMovies] = useState([])
   const [searchValue, setSearchValue] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedMovie, setSelectedMovie] = useState(null)
+  const [movieDetails, setMovieDetails] = useState(null)
+  const [detailsLoading, setDetailsLoading] = useState(false)
+  const [detailsError, setDetailsError] = useState('')
   const [sortBy, setSortBy] = useState('title-asc')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+
+   useEffect(() => {
+  if (!selectedMovie) return undefined
+
+  const controller = new AbortController()
+
+  const fetchDetails = async () => {
+    setDetailsLoading(true)
+    setDetailsError('')
+    setMovieDetails(null)
+
+    try {
+      const params = new URLSearchParams({
+        i: selectedMovie.imdbID,
+        plot: 'full'
+      })
+      const response = await fetch(`/api/omdb?${params}`, {
+        signal: controller.signal
+      })
+      const data = await readOmdbResponse(response)
+
+      if (!response.ok || data.Response === 'False') {
+        throw new Error(data.Error || `Request failed with HTTP ${response.status}`)
+      }
+
+      setMovieDetails(data)
+    } catch (fetchError) {
+      if (fetchError.name !== 'AbortError') {
+        setDetailsError(fetchError.message || 'Could not load movie details.')
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setDetailsLoading(false)
+      }
+    }
+  }
+
+  fetchDetails()
+  return () => controller.abort()
+}, [selectedMovie])
+
   const handleSearch = () => {
     const query = searchValue.trim()
+    setSelectedMovie(null)
+
     if (!query) {
+
       setSearchQuery('')
       setMovies([])
       setError('')
@@ -42,7 +103,7 @@ const App = () => {
         const response = await fetch(`/api/omdb?${params}`, {
           signal: controller.signal
         })
-        const data = await response.json()
+        const data = await readOmdbResponse(response)
 
         if (!response.ok) {
           const detail = data.Error ? `: ${data.Error}` : ''
@@ -98,12 +159,24 @@ const App = () => {
         sortBy={sortBy}
         onSortChange={setSortBy}
       />
+
+      {selectedMovie ? (
+        <MovieDetails
+          movie={movieDetails}
+          loading={detailsLoading}
+          error={detailsError}
+          onBack={() => setSelectedMovie(null)}
+        />
+      ) : (
+
       <Cards
         movies={sortedMovies}
         loading={loading}
         error={error}
         hasSearched={Boolean(searchQuery)}
+        onSelect={setSelectedMovie}
       />
+      )}
     </>
   )
 }

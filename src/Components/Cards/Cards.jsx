@@ -2,7 +2,7 @@ import React from 'react'
 import Card from './Card/Card.jsx'
 import './Cards.css'
 
-const Cards = ({ movies, loading, error, hasSearched }) => {
+const Cards = ({ movies, loading, error, hasSearched, onSelect }) => {
   return (
     <main className='cards-container' aria-live='polite'>
       {loading && <p className='cards-message'>Searching movies...</p>}
@@ -14,7 +14,7 @@ const Cards = ({ movies, loading, error, hasSearched }) => {
       )}
       <div className='cards'>
         {movies.map((movie) => (
-          <Card key={movie.imdbID} movie={movie} />
+          <Card key={movie.imdbID} movie={movie} onSelect={() => onSelect(movie)} />
         ))}
       </div>
     </main>

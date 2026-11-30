@@ -1,11 +1,17 @@
 import React from 'react'
 import './Card.css'
 
-const Card = ({ movie }) => {
+const Card = ({ movie, onSelect }) => {
   const hasPoster = movie.Poster && movie.Poster !== 'N/A'
 
   return (
-    <article className='card-container'>
+    
+    <button
+      className='card-container'
+      type='button'
+      onClick={() => onSelect(movie)}
+      aria-label={`View details for ${movie.Title}`}
+    >
       {hasPoster ? (
         <img
           className='card-poster'
@@ -14,13 +20,15 @@ const Card = ({ movie }) => {
           loading='lazy'
         />
       ) : (
-        <div className='card-poster card-poster-placeholder'>No poster available</div>
+        <span className='card-poster card-poster-placeholder'>
+          No poster available
+        </span>
       )}
-      <div className='card'>
-        <h2 className='card-title'>{movie.Title}</h2>
-        <p className='card-subtitle'>{movie.Year} &middot; {movie.Type}</p>
-      </div>
-    </article>
+      <span className='card'>
+        <span className='card-title'>{movie.Title}</span>
+        <span className='card-subtitle'>{movie.Year} &middot; {movie.Type}</span>
+      </span>
+    </button>
   )
 }
 

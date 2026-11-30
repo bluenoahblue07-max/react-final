@@ -17,12 +17,17 @@
 .search-container {
     display: flex;
     align-items: center;
+    flex: 1 1 240px;
+    min-width: 0px;
 }
 
 .search-input {
     padding: 5px;
     border-radius: 5px;
     border: none;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
 }
 
 .search-input:hover{
@@ -40,6 +45,7 @@
     align-items: center;
     border: 0;
     background: transparent;
+    min-height: 44px;
 }
 
 .search-icon:hover {
@@ -69,6 +75,7 @@
     border: none;
     background-color: white;
     color: black;
+    min-height: 44px;
 }
 
 .sort-select:hover {
